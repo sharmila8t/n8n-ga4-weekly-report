@@ -1,0 +1,243 @@
+{
+  "name": "GA4 weekly report to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1e3f557b-4d4a-40b0-8cf8-add1b9dfa534",
+      "name": "Every Monday 10 AM"
+    },
+    {
+      "parameters": {
+        "propertyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GA4_PROPERTY_ID"
+        },
+        "metricsGA4": {
+          "metricValues": [
+            {},
+            {
+              "listName": "sessions"
+            },
+            {
+              "listName": "other",
+              "name": "engagedSessions"
+            }
+          ]
+        },
+        "dimensionsGA4": {
+          "dimensionValues": [
+            {
+              "listName": "other",
+              "name": "sessionSourceMedium"
+            },
+            {
+              "listName": "pageLocation"
+            },
+            {}
+          ]
+        },
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleAnalytics",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6f858fc8-b64b-49bb-b946-2307a25f88bc",
+      "name": "Get GA4 report"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cf9a5ded-fc09-4c7c-87d0-69a06ff81211",
+              "leftValue": "={{ $json.pageLocation }}",
+              "rightValue": "www.example.com",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d2d37245-cde6-4a03-a129-00488d68f374",
+      "name": "Keep live site only"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "c8f60755-1042-4dcd-a360-731d4770f252",
+      "name": "Sort by date"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "912c594b-c2ee-4f7f-931f-023b3bb78ba2",
+              "name": "date",
+              "value": "={{ DateTime.fromFormat($json.date, 'yyyyMMdd').toFormat('dd MMM yyyy') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "306c8e8d-93ea-489c-a11d-8804ed1dd0fa",
+      "name": "Make date readable"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "bb79b7e2-1ef4-4505-8118-29da042b4354",
+      "name": "Add to Google Sheet"
+    }
+  ],
+  "connections": {
+    "Every Monday 10 AM": {
+      "main": [
+        [
+          {
+            "node": "Get GA4 report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get GA4 report": {
+      "main": [
+        [
+          {
+            "node": "Keep live site only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep live site only": {
+      "main": [
+        [
+          {
+            "node": "Sort by date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort by date": {
+      "main": [
+        [
+          {
+            "node": "Make date readable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make date readable": {
+      "main": [
+        [
+          {
+            "node": "Add to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {}
+}
