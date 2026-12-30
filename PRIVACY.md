@@ -1,1 +1,1 @@
-
+This app is a personal n8n workflow. It only reads Google Analytics and Search Console data to build a private weekly report. No data is sold, shared or stored anywhere else. Questions: contact the repository owner.
