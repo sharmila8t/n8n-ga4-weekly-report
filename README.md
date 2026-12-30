@@ -1,6 +1,6 @@
 # GA4 Weekly Report for n8n
 
-An n8n workflow that pulls the last 7 days of traffic from Google Analytics 4 every Monday at 10 AM and adds it to a Google Sheet.
+An n8n workflow that pulls last week's traffic (Monday to Sunday) from Google Analytics 4 every Monday at 10 AM and adds it to a Google Sheet.
 
 It has six steps and needs no paid tools or AI.
 
@@ -44,7 +44,7 @@ If you run n8n yourself, you'll also need a Google Cloud project with these APIs
 ## How it works
 
 1. **Every Monday 10 AM** starts the workflow.
-2. **Get GA4 report** fetches the last 7 days of data.
+2. **Get GA4 report** fetches the last complete week, Monday to Sunday, so no day is counted in two reports.
 3. **Keep live site only** drops staging and test pages.
 4. **Sort by date** puts the oldest day first.
 5. **Make date readable** turns 20261228 into 28 Dec 2026.
@@ -59,6 +59,7 @@ If you run n8n yourself, you'll also need a Google Cloud project with these APIs
 
 ## Good to know
 
+- Don't add up the `totalUsers` column to get your total users. One person can appear in several rows, because the data is split by day, source and page. Use the rows to compare pages and sources.
 - The timezone is set to Asia/Kolkata. Change it in the workflow's **Settings**.
 - Each run adds new rows, so clear your test rows before the first real run.
 - If n8n runs on your own computer, the computer has to be on and awake at that time.

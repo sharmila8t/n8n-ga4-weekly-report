@@ -31,6 +31,7 @@
           "mode": "id",
           "value": "YOUR_GA4_PROPERTY_ID"
         },
+        "dateRange": "lastCalendarWeek",
         "metricsGA4": {
           "metricValues": [
             {},
